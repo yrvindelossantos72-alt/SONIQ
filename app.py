@@ -1,5 +1,6 @@
 import os
 import re
+import json
 
 from flask import Flask, jsonify
 
@@ -76,7 +77,15 @@ app.config["MAX_CONTENT_LENGTH"] = 30 * 1024 * 1024
 MUSIC_FOLDER = os.path.join(app.root_path, "static", "music")
 IMAGE_FOLDER = os.path.join(app.root_path, "static", "images")
 
-SONGS_FILE = os.path.join(app.root_path, "songs.json")
+if os.environ.get("SONIQ_EMPTY_LIBRARY") == "1":
+    SONGS_FILE = os.path.join(app.instance_path, "render_songs.json")
+
+    if not os.path.exists(SONGS_FILE):
+        with open(SONGS_FILE, "w", encoding="utf-8") as file:
+            json.dump([], file)
+else:
+    SONGS_FILE = os.path.join(app.root_path, "songs.json")
+
 HISTORY_FILE = os.path.join(app.root_path, "history.json")
 QUEUE_FILE = os.path.join(app.root_path, "queue.json")
 
