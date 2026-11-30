@@ -1,0 +1,23 @@
+[
+    {
+        "id": 1,
+        "title": "Perfect",
+        "artist": "Ed Sheeran",
+        "filename": "perfect.mp3",
+        "cover_image": null
+    },
+    {
+        "id": 4,
+        "title": "Happier",
+        "artist": "Ed Sheeran",
+        "filename": "b0ce42f47ad84b54a6e3a3489b2c956b.mp3",
+        "cover_image": "b0ce42f47ad84b54a6e3a3489b2c956b.jpg"
+    },
+    {
+        "id": 5,
+        "title": "Photograph",
+        "artist": "Ed Sheeran",
+        "filename": "143e8a22c972461198299afd47c32718.mp3",
+        "cover_image": "143e8a22c972461198299afd47c32718.jpg"
+    }
+]

@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SONIQ | Music Player</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- MAIN HEADER -->
+    <header class="main-header">
+
+        <!-- SONIQ BRANDING -->
+        <div class="main-branding">
+            <h1>SONIQ</h1>
+            <p>Your Music. Your Rhythm. Your World.</p>
+        </div>
+
+        <!-- USER ACCOUNT -->
+        <div class="account-section">
+
+            <div id="logged-out" hidden>
+                <a href="/login">Login</a>
+                <a href="/register">Create Account</a>
+            </div>
+
+            <div id="logged-in" hidden>
+
+                <div class="account-info">
+                    <span class="account-greeting">Welcome,</span>
+                    <strong id="account-username"></strong>
+                </div>
+
+                <button
+                    type="button"
+                    id="logout-button"
+                    class="logout-button">
+                    Logout
+                </button>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <main>
+
+
+        <!-- MUSIC PLAYER -->
+        <section class="player">
+
+            <h2>Now Playing</h2>
+
+            <div class="now-playing-cover">
+                <img id="album-cover"
+                     src=""
+                     alt="Album Cover"
+                     hidden>
+            </div>
+
+            <div class="song-info">
+                <h3 id="song-title">No song selected</h3>
+                <p id="song-artist">Unknown Artist</p>
+            </div>
+
+            <!-- HIDDEN AUDIO ENGINE -->
+            <audio id="audio-player" preload="metadata"></audio>
+
+            <!-- CUSTOM MUSIC PROGRESS -->
+            <div class="progress-container">
+
+                <span id="current-time">0:00</span>
+
+                <input
+                    type="range"
+                    id="progress-bar"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="0.1"
+                    aria-label="Music progress"
+                >
+
+                <span id="duration">0:00</span>
+
+            </div>
+
+            <!-- CUSTOM PLAYER CONTROLS -->
+            <div class="music-controls">
+
+                <button
+                    class="side-control"
+                    id="shuffle-button"
+                    onclick="shuffleSong()"
+                    title="Shuffle"
+                    aria-label="Shuffle"
+                >⤨</button>
+
+                <button
+                    class="side-control"
+                    onclick="previousSong()"
+                    title="Previous"
+                    aria-label="Previous song"
+                >|◀</button>
+
+                <button
+                    class="main-play-button"
+                    id="play-pause-button"
+                    onclick="togglePlayback()"
+                    title="Play"
+                    aria-label="Play"
+                >▶</button>
+
+                <button
+                    class="side-control"
+                    onclick="nextSong()"
+                    title="Next"
+                    aria-label="Next song"
+                >▶|</button>
+
+                <button
+                    class="side-control"
+                    id="repeat-button"
+                    onclick="toggleRepeat()"
+                    title="Repeat: OFF"
+                    aria-label="Repeat mode"
+                >↻</button>
+
+            </div>
+
+        </section>
+
+
+        <!-- PLAYLIST -->
+        <section class="playlist">
+
+            <h2>My Playlist</h2>
+
+            <div class="playlist-sort">
+
+                <label for="playlist-sort">Sort by:</label>
+
+                <select id="playlist-sort">
+                    <option value="default">Recently Added / Original</option>
+                    <option value="title-asc">Title (A–Z)</option>
+                    <option value="title-desc">Title (Z–A)</option>
+                    <option value="artist-asc">Artist (A–Z)</option>
+                    <option value="artist-desc">Artist (Z–A)</option>
+                </select>
+
+            </div>
+
+            <input
+                type="search"
+                id="playlist-search"
+                class="playlist-search"
+                placeholder="Search by song title or artist..."
+                autocomplete="off"
+            >
+
+            <p id="no-search-results" hidden>
+                No songs found. Try another search.
+            </p>
+
+            <div class="song-list">
+
+                {% for song in songs %}
+
+                <div class="song-item"
+                     data-index="{{ loop.index0 }}"
+                     data-song-id="{{ song.id }}">
+
+                    <div class="song-details">
+
+                        {% if song.cover_image %}
+
+                            <img
+                                src="{{ url_for('static', filename='images/' + song.cover_image) }}"
+                                class="playlist-cover"
+                                alt="Album Cover"
+                            >
+
+                        {% else %}
+
+                            <div class="playlist-cover"></div>
+
+                        {% endif %}
+
+                        <div class="song-text">
+                            <strong>{{ song.title }}</strong>
+                            <small>{{ song.artist }}</small>
+                        </div>
+
+                    </div>
+
+                    <div class="song-actions">
+
+                        <button class="queue-button" type="button">
+                            + Queue
+                        </button>
+
+                        <button class="edit-song-btn" type="button">
+                            Edit
+                        </button>
+
+                        <button class="remove-song-btn" type="button">
+                            Remove
+                        </button>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- PLAY QUEUE -->
+        <section class="queue">
+
+            <h2>Play Next</h2>
+
+            <div id="queue-list">
+                <p>Your queue is empty.</p>
+            </div>
+
+        </section>
+
+
+        <!-- ADD NEW SONG -->
+        <section class="upload">
+
+            <h2>Add New Song</h2>
+
+            <form id="upload-form" enctype="multipart/form-data">
+
+                <label for="song-title-input">Song Title</label>
+
+                <input
+                    type="text"
+                    id="song-title-input"
+                    name="title"
+                    placeholder="Enter song title"
+                    required
+                >
+
+                <label for="song-artist-input">Artist</label>
+
+                <input
+                    type="text"
+                    id="song-artist-input"
+                    name="artist"
+                    placeholder="Enter artist name"
+                    required
+                >
+
+                <label for="audio-file">Music File (MP3)</label>
+
+                <input
+                    type="file"
+                    id="audio-file"
+                    name="audio_file"
+                    accept=".mp3,audio/mpeg"
+                    required
+                >
+
+                <label for="cover-file">Album Cover (Optional)</label>
+
+                <input
+                    type="file"
+                    id="cover-file"
+                    name="cover_file"
+                    accept=".jpg,.jpeg,.png,.webp"
+                >
+
+                <button type="submit">Upload Song</button>
+
+            </form>
+
+            <p id="upload-message"></p>
+
+        </section>
+
+
+        <!-- HISTORY -->
+        <section class="history">
+
+            <h2>Recently Played</h2>
+
+            <button onclick="clearHistory()">Clear History</button>
+
+            <div id="history-list">
+                <p>No songs played yet.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- EDIT SONG MODAL -->
+<div id="edit-modal" class="edit-modal" hidden>
+
+    <div class="edit-modal-content">
+
+        <h2>Edit Song</h2>
+
+        <form id="edit-song-form">
+
+            <label for="edit-title">Song Title</label>
+
+            <input
+                type="text"
+                id="edit-title"
+                placeholder="Enter song title"
+                required
+            >
+
+            <label for="edit-artist">Artist</label>
+
+            <input
+                type="text"
+                id="edit-artist"
+                placeholder="Enter artist name"
+                required
+            >
+
+            <div class="edit-modal-actions">
+
+                <button type="submit">Save Changes</button>
+
+                <button type="button" id="cancel-edit">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+        <p id="edit-message"></p>
+
+    </div>
+
+</div>
+
+
+<!-- PYTHON SONG DATA -->
+<script id="song-data" type="application/json">
+    {{ songs | tojson }}
+</script>
+
+<script src="{{ url_for('static', filename='js/player.js') }}"></script>
+
+<footer>
+    <strong>SONIQ</strong>
+    <p>Your Music. Your Rhythm. Your World.</p>
+    <p>YOUR PERSONAL MUSIC EXPERIENCE</p>
+</footer>
+</body>
+</html>
